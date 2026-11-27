@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RouteMate – Moja vozila</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --modra: #3563e9; --vijolicna: #6d4aff; --zelena: #16a36a; --rdeca: #e04848; --oranzna: #f29a2e;
+      --sivo: #6b7385; --rob: #e3e7f0; --ozadje: #f4f6fb; --senca: 0 4px 18px rgba(28,35,51,.07);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; background: var(--ozadje); color: #1c2333; font-size: 15px; }
+
+    /* glava */
+    .glava { background: #fff; border-bottom: 1px solid var(--rob); }
+    .glava .vsebina { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; padding-bottom: 14px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+    .logo svg { width: 32px; height: 32px; }
+    .logo span { background: linear-gradient(135deg, var(--vijolicna), var(--modra)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .stanje { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 13.5px; }
+    .stanje.ok { background: #e7f7ef; color: #0f7a4f; }
+    .stanje.ne { background: #fdecec; color: #b53030; }
+    .pika { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    .vsebina { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    .naslov { margin: 8px 0 20px; }
+    .naslov h1 { margin: 0; font-size: 30px; font-weight: 800; }
+
+    /* kartice */
+    .kartica { background: #fff; border-radius: 16px; box-shadow: var(--senca); padding: 22px; margin-bottom: 20px; }
+    .kartica h2 { margin: 0 0 16px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+    .mreza { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: start; }
+    .mreza .kartica { margin-bottom: 0; }
+    @media (max-width: 860px) { .mreza { grid-template-columns: 1fr; } }
+
+    /* obrazci */
+    label { display: block; font-size: 12.5px; font-weight: 600; color: var(--sivo); margin-bottom: 5px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--rob); border-radius: 10px; font: inherit; background: #fff; }
+    input:focus, select:focus { outline: 2px solid #eaf0ff; border-color: var(--modra); }
+    .polje { margin-bottom: 12px; }
+    .vrstica { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+    .vrstica > div { flex: 1; min-width: 110px; }
+    .gumb { display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--modra); color: #fff; border: none; padding: 10px 16px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .gumb:hover { filter: brightness(1.07); }
+    .gumb.poln { width: 100%; }
+    .gumb.siv { background: #eaf0ff; color: var(--modra); }
+    .gumb.rdec { background: #fdecec; color: var(--rdeca); }
+    .gumb.majhen { padding: 6px 10px; font-size: 13px; }
+    form.v-vrsti { display: inline; }
+
+    /* tabele */
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 12px; color: var(--sivo); text-transform: uppercase; letter-spacing: .03em; padding: 9px; border-bottom: 1px solid var(--rob); }
+    td { padding: 11px 9px; border-bottom: 1px solid var(--rob); }
+    tr:last-child td { border-bottom: none; }
+    tr.naj td { background: #ecf9f2; }
+    .akcije { display: flex; gap: 6px; justify-content: flex-end; }
+    .znacka { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .znacka.bencin { background: #fff0de; color: #b8650d; }
+    .znacka.dizel { background: #e6eeff; color: #2b55c9; }
+    .znacka.hibrid { background: #e4f7ec; color: #12814f; }
+    small { color: var(--sivo); }
+
+    /* sporočila */
+    .sporocilo { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-weight: 500; transition: opacity .4s; }
+    .sporocilo.ok { background: #e7f7ef; color: #0f7a4f; }
+    .sporocilo.napaka { background: #fdecec; color: #b53030; }
+    .sporocilo.izginja { opacity: 0; }
+
+    /* ni povezave */
+    .ni-povezave { text-align: center; padding: 50px 20px; }
+    .ni-povezave .ikona { width: 64px; height: 64px; border-radius: 50%; background: #fdecec; color: var(--rdeca); display: grid; place-items: center; font-size: 28px; margin: 0 auto 16px; }
+    .ni-povezave h2 { justify-content: center; font-size: 20px; margin-bottom: 6px; }
+    .ni-povezave p { color: var(--sivo); margin: 0 0 20px; }
+
+    /* barvne ikone */
+    .bi-car-front { color: var(--modra); }
+    .bi-plus-circle, .bi-pencil-square { color: var(--zelena); }
+    .bi-cash-coin { color: var(--oranzna); }
+  </style>
+</head>
+<body>
+
+<header class="glava">
+  <div class="vsebina">
+    <div class="logo">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#3563e9"/></linearGradient></defs>
+        <rect width="64" height="64" rx="18" fill="url(#g)"/>
+        <path d="M20 50 V16 h14 a10 10 0 0 1 0 20 H20 M32 36 L44 50" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M20 46 V18 h13 a8 8 0 0 1 0 16 M33 37 L42 47" fill="none" stroke="#5a55f2" stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"/>
+        <circle cx="45" cy="50" r="5.5" fill="#fff"/><circle cx="45" cy="50" r="2.6" fill="#6d4aff"/>
+      </svg>
+      Route<span>Mate</span>
+    </div>
+    <!-- stanje povezave s strežnikom baze -->
+    {% if povezan %}
+      <span class="stanje ok"><span class="pika"></span> Povezano</span>
+    {% else %}
+      <span class="stanje ne"><span class="pika"></span> Ni povezave</span>
+    {% endif %}
+  </div>
+</header>
+
+<main class="vsebina">
+  {% for vrsta, besedilo in get_flashed_messages(with_categories=true) %}
+    <div class="sporocilo {{ vrsta }}">
+      <i class="bi {{ 'bi-check-circle-fill' if vrsta == 'ok' else 'bi-exclamation-circle-fill' }}"></i> {{ besedilo }}
+    </div>
+  {% endfor %}
+
+  {% if not povezan %}
+  <!-- strežnik ni na voljo: stran se vseeno prikaže -->
+  <div class="kartica ni-povezave">
+    <div class="ikona"><i class="bi bi-cloud-slash"></i></div>
+    <h2>Storitev trenutno ni na voljo</h2>
+    <p>Podatkov o vozilih trenutno ni mogoče naložiti. Poskusite znova čez nekaj trenutkov.</p>
+    <a class="gumb" href="{{ url_for('index') }}"><i class="bi bi-arrow-clockwise"></i> Poskusi znova</a>
+  </div>
+
+  {% else %}
+  <div class="naslov"><h1>Moja vozila</h1></div>
+
+  <div class="mreza">
+    <!-- seznam vozil -->
+    <div class="kartica">
+      <div class="vrstica" style="justify-content:space-between; margin-bottom:6px">
+        <h2 style="margin:0"><i class="bi bi-car-front"></i> Vozila <small>({{ vozila|length }})</small></h2>
+        <form method="get" style="flex:0; min-width:170px">
+          <select name="gorivo" onchange="this.form.submit()">
+            <option value="">Vsa goriva</option>
+            {% for g in vrste %}<option {{ 'selected' if g == gorivo }}>{{ g }}</option>{% endfor %}
+          </select>
+        </form>
+      </div>
+      <table>
+        <tr><th>Vozilo</th><th>Gorivo</th><th>Poraba</th><th></th></tr>
+        {% for v in vozila %}
+        <tr>
+          <td><b>{{ v.znamka }}</b> {{ v.model }}</td>
+          <td><span class="znacka {{ v.vrsta_goriva }}">{{ v.vrsta_goriva }}</span></td>
+          <td>{{ v.poraba }} l/100 km</td>
+          <td class="akcije">
+            <a class="gumb siv majhen" href="{{ url_for('index', uredi=v.id) }}" title="Uredi"><i class="bi bi-pencil"></i></a>
+            <form class="v-vrsti" method="post" action="{{ url_for('izbrisi', vid=v.id) }}" onsubmit="return confirm('Izbrišem vozilo?')">
+              <button class="gumb rdec majhen" title="Izbriši"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4"><small>Ni vozil.</small></td></tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <!-- dodajanje / urejanje vozila -->
+    <div class="kartica">
+      {% if urejano %}
+        <h2><i class="bi bi-pencil-square"></i> Uredi vozilo</h2>
+        <form method="post" action="{{ url_for('uredi', vid=urejano.id) }}">
+      {% else %}
+        <h2><i class="bi bi-plus-circle"></i> Dodaj vozilo</h2>
+        <form method="post" action="{{ url_for('dodaj') }}">
+      {% endif %}
+        <div class="polje"><label>Znamka</label><input name="znamka" required placeholder="npr. Citroën" value="{{ urejano.znamka if urejano }}"></div>
+        <div class="polje"><label>Model</label><input name="model" required placeholder="npr. C4" value="{{ urejano.model if urejano }}"></div>
+        <div class="vrstica polje">
+          <div><label>Gorivo</label>
+            <select name="vrsta_goriva">
+              {% for g in vrste %}<option {{ 'selected' if urejano and g == urejano.vrsta_goriva }}>{{ g }}</option>{% endfor %}
+            </select>
+          </div>
+          <div><label>Poraba (l/100 km)</label><input name="poraba" required placeholder="6.5" value="{{ urejano.poraba if urejano }}"></div>
+        </div>
+        <button class="gumb poln">{{ 'Shrani spremembe' if urejano else 'Dodaj vozilo' }}</button>
+        {% if urejano %}<a class="gumb siv poln" style="margin-top:8px" href="{{ url_for('index') }}">Prekliči</a>{% endif %}
+      </form>
+    </div>
+  </div>
+
+  <!-- primerjava stroška -->
+  <div class="kartica" style="margin-top:20px">
+    <h2><i class="bi bi-cash-coin"></i> Koliko bi stala pot z mojimi vozili?</h2>
+    <form method="get" class="vrstica" style="margin-bottom:14px">
+      <div><label>Razdalja (km)</label><input name="km" required value="{{ vnos.km or 150 }}"></div>
+      <div><label>Cena bencina (€/l)</label><input name="cena_bencin" required value="{{ vnos.cena_bencin or 1.45 }}"></div>
+      <div><label>Cena dizla (€/l)</label><input name="cena_dizel" required value="{{ vnos.cena_dizel or 1.55 }}"></div>
+      <div style="flex:0"><button class="gumb">Izračunaj</button></div>
+    </form>
+    {% if primerjava %}
+    <table>
+      <tr><th>#</th><th>Vozilo</th><th>Gorivo</th><th>Litri</th><th>Strošek</th><th>Razlika</th></tr>
+      {% for r in primerjava %}
+      <tr class="{{ 'naj' if loop.first }}">
+        <td>{{ loop.index }}</td>
+        <td><b>{{ r.vozilo }}</b> <small>({{ r.poraba }} l/100 km)</small></td>
+        <td><span class="znacka {{ r.vrsta_goriva }}">{{ r.vrsta_goriva }}</span></td>
+        <td>{{ r.litri }} l</td>
+        <td><b>{{ "%.2f"|format(r.strosek_eur) }} €</b></td>
+        <td>{% if loop.first %}<small>najcenejše</small>{% else %}+{{ "%.2f"|format(r.razlika_eur) }} €{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+  </div>
+  {% endif %}
+</main>
+
+<script>
+  // uspešna sporočila po 4 s izginejo
+  setTimeout(() => document.querySelectorAll(".sporocilo.ok").forEach(s => {
+    s.classList.add("izginja");
+    setTimeout(() => s.remove(), 400);
+  }), 4000);
+</script>
+</body>
+</html>
