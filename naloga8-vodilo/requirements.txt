@@ -1,0 +1,5 @@
+flask
+pika
+google-genai
+pydantic
+python-dotenv

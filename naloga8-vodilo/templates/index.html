@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RouteMate – Kam na izlet?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root { --modra: #3563e9; --vijolicna: #6d4aff; --zelena: #16a36a; --rdeca: #e04848;
+            --sivo: #6b7385; --rob: #e3e7f0; --senca: 0 4px 18px rgba(28,35,51,.07); }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #f4f6fb; color: #1c2333; font-size: 15px; }
+    .glava { background: #fff; border-bottom: 1px solid var(--rob); }
+    .vsebina { max-width: 1000px; margin: 0 auto; padding: 24px; }
+    .glava .vsebina { padding-top: 14px; padding-bottom: 14px; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+    .glava svg { width: 32px; height: 32px; }
+    .glava span { background: linear-gradient(135deg, var(--vijolicna), var(--modra)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    h1 { font-size: 30px; margin: 8px 0 18px; }
+    .oznaka { display: inline-block; font-size: 11px; font-weight: 800; color: #fff; padding: 3px 9px; border-radius: 6px;
+              background: linear-gradient(135deg, var(--vijolicna), var(--modra)); }
+    .kartica { background: #fff; border-radius: 16px; box-shadow: var(--senca); padding: 20px; margin-bottom: 16px; }
+    label { display: block; font-size: 12.5px; font-weight: 600; color: var(--sivo); margin-bottom: 5px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--rob); border-radius: 10px; font: inherit; background: #fff; }
+    .vrstica { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    .vrstica > div { flex: 1; min-width: 120px; }
+    .interesi { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
+    .interesi label { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 7px 12px; border: 1.5px solid var(--rob);
+                      border-radius: 999px; color: #1c2333; font-weight: 500; cursor: pointer; }
+    .interesi input { display: none; }
+    .interesi label:has(input:checked) { border-color: var(--vijolicna); background: #f4f1ff; color: var(--vijolicna); }
+    .gumb { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 10px; padding: 11px 18px;
+            font: inherit; font-weight: 600; color: #fff; cursor: pointer; background: linear-gradient(135deg, var(--vijolicna), var(--modra)); }
+
+    /* blok enega zahtevka */
+    .zahtevek-glava { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .zahtevek-glava b { font-size: 15px; }
+    .stanje { font-size: 13.5px; color: var(--sivo); display: inline-flex; align-items: center; gap: 6px; }
+    .stanje.ok { color: var(--zelena); }
+    .stanje.napaka { color: var(--rdeca); }
+    .vrti { animation: vrtenje 1s linear infinite; display: inline-block; }
+    @keyframes vrtenje { to { transform: rotate(360deg); } }
+    .predlogi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+    @media (max-width: 760px) { .predlogi { grid-template-columns: 1fr; } }
+    .predlog { border: 1px solid var(--rob); border-radius: 12px; padding: 14px; }
+    .predlog h3 { margin: 0 0 2px; font-size: 18px; }
+    .predlog small { color: var(--sivo); }
+    .predlog p { font-size: 14px; margin: 8px 0; }
+    .cip { display: inline-block; background: #f0edff; color: var(--vijolicna); padding: 3px 9px; border-radius: 999px; font-size: 12.5px; margin: 2px 2px 0 0; }
+    .povzetek { font-size: 14px; color: var(--sivo); margin: 10px 0 0; }
+
+    /* obvestila zgoraj desno */
+    #obvestila { position: fixed; top: 16px; right: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
+    .obvestilo { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; font-weight: 600;
+                 box-shadow: var(--senca); transition: opacity .4s; min-width: 260px; }
+    .obvestilo.ok { background: #e7f7ef; color: #0f7a4f; }
+    .obvestilo.napaka { background: #fdecec; color: #b53030; }
+    .obvestilo button { margin-left: auto; background: none; border: none; color: inherit; cursor: pointer; }
+    .obvestilo.izginja { opacity: 0; }
+  </style>
+</head>
+<body>
+
+<header class="glava">
+  <div class="vsebina">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d4aff"/><stop offset="1" stop-color="#3563e9"/></linearGradient></defs>
+      <rect width="64" height="64" rx="18" fill="url(#g)"/>
+      <path d="M20 50 V16 h14 a10 10 0 0 1 0 20 H20 M32 36 L44 50" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M20 46 V18 h13 a8 8 0 0 1 0 16 M33 37 L42 47" fill="none" stroke="#5a55f2" stroke-width="1.6" stroke-dasharray="3 3" stroke-linecap="round"/>
+      <circle cx="45" cy="50" r="5.5" fill="#fff"/><circle cx="45" cy="50" r="2.6" fill="#6d4aff"/>
+    </svg>
+    <div>Route<span>Mate</span></div>
+  </div>
+</header>
+
+<div id="obvestila"></div>
+
+<main class="vsebina">
+  <span class="oznaka">AI · Gemini</span>
+  <h1>Kam na izlet?</h1>
+
+  <!-- obrazec: ob oddaji ga pošlje JavaScript (fetch), zato se stran ne osveži -->
+  <form id="obrazec" class="kartica">
+    <div class="vrstica">
+      <div><label>Začetek</label><input name="zacetek" required value="Maribor"></div>
+      <div><label>Največ km</label><input name="max_km" type="number" min="10" max="400" required value="100"></div>
+      <div><label>Datum</label><input name="datum" type="date" required min="{{ danes }}" value="{{ danes }}"></div>
+      <div><label>Družba</label>
+        <select name="druzba"><option>sam</option><option selected>par</option><option>družina z otroki</option><option>prijatelji</option></select>
+      </div>
+      <div><label>Proračun</label>
+        <select name="proracun"><option>nizek</option><option selected>srednji</option><option>visok</option></select>
+      </div>
+    </div>
+    <div class="interesi">
+      {% for x in ['narava', 'kulinarika', 'kultura', 'zgodovina', 'šport', 'wellness'] %}
+        <label><input type="checkbox" name="interesi" value="{{ x }}"> {{ x }}</label>
+      {% endfor %}
+    </div>
+    <button class="gumb"><i class="bi bi-stars"></i> Predlagaj destinacije</button>
+  </form>
+
+  <!-- sem se dodajajo bloki zahtevkov (najnovejši na vrhu) -->
+  <div id="zahtevki"></div>
+</main>
+
+<script>
+const obrazec = document.getElementById("obrazec");
+const zahtevki = document.getElementById("zahtevki");
+
+// 1) oddaja obrazca: pošljemo zahtevek in takoj dobimo id (strežnik ne čaka na Gemini)
+obrazec.addEventListener("submit", async (dogodek) => {
+  dogodek.preventDefault();                                   // brez osveževanja strani
+  const podatki = new FormData(obrazec);
+  const odgovor = await fetch("/predlagaj", { method: "POST", body: podatki });
+  const zahtevek = await odgovor.json();                      // {"id": "...", "stanje": "v_teku"}
+
+  const blok = document.createElement("div");
+  blok.className = "kartica";
+  blok.innerHTML = `
+    <div class="zahtevek-glava">
+      <b>${varno(podatki.get("zacetek"))} · ${varno(podatki.get("max_km"))} km · ${varno(podatki.get("druzba"))}</b>
+      <span class="stanje"><i class="bi bi-arrow-repeat vrti"></i> AI pripravlja predloge … 0 s</span>
+    </div>
+    <div class="vsebina-zahtevka"></div>`;
+  zahtevki.prepend(blok);
+
+  if (zahtevek.stanje === "napaka") {
+    prikaziNapako(blok, zahtevek.napaka);
+  } else {
+    spremljaj(zahtevek.id, blok);
+  }
+});
+
+// 2) vsaki 2 s vprašamo strežnik, ali je rezultat pripravljen
+function spremljaj(id, blok) {
+  const zacetek = Date.now();
+  const casovnik = setInterval(async () => {
+    const rezultat = await (await fetch("/rezultat/" + id)).json();
+    const sekunde = Math.round((Date.now() - zacetek) / 1000);
+
+    if (rezultat.stanje === "v_teku") {
+      blok.querySelector(".stanje").innerHTML = `<i class="bi bi-arrow-repeat vrti"></i> AI pripravlja predloge … ${sekunde} s`;
+    } else if (rezultat.stanje === "koncano") {
+      clearInterval(casovnik);                               // prenehamo spraševati
+      prikaziPredloge(blok, rezultat.predlog, sekunde);
+      obvestilo("ok", "Predlogi so pripravljeni");
+    } else {
+      clearInterval(casovnik);
+      prikaziNapako(blok, rezultat.napaka);
+    }
+  }, 2000);
+}
+
+// 3) izris treh kartic s predlogi
+function prikaziPredloge(blok, predlog, sekunde) {
+  blok.querySelector(".stanje").className = "stanje ok";
+  blok.querySelector(".stanje").innerHTML = `<i class="bi bi-check-circle"></i> pripravljeno v ${sekunde} s`;
+  const kartice = predlog.destinacije.map(d => `
+    <div class="predlog">
+      <h3>${varno(d.kraj)}</h3>
+      <small>${varno(d.regija)} · približno ${d.priblizna_razdalja_km} km</small>
+      <p>${varno(d.zakaj_primerno)}</p>
+      ${d.aktivnosti.map(a => `<span class="cip">${varno(a)}</span>`).join("")}
+    </div>`).join("");
+  blok.querySelector(".vsebina-zahtevka").innerHTML =
+    `<p class="povzetek">${varno(predlog.povzetek)}</p><div class="predlogi">${kartice}</div>`;
+}
+
+function prikaziNapako(blok, besedilo) {
+  blok.querySelector(".stanje").className = "stanje napaka";
+  blok.querySelector(".stanje").innerHTML = `<i class="bi bi-exclamation-circle"></i> ni uspelo`;
+  obvestilo("napaka", besedilo || "Predlogov ni bilo mogoče pripraviti.");
+}
+
+// obvestilo zgoraj desno: zeleno izgine po 4 s, rdeče ostane do klika na X
+function obvestilo(vrsta, besedilo) {
+  const el = document.createElement("div");
+  el.className = "obvestilo " + vrsta;
+  el.innerHTML = `<i class="bi ${vrsta === "ok" ? "bi-check-circle-fill" : "bi-exclamation-circle-fill"}"></i>
+                  <span>${varno(besedilo)}</span><button onclick="this.parentElement.remove()"><i class="bi bi-x-lg"></i></button>`;
+  document.getElementById("obvestila").appendChild(el);
+  if (vrsta === "ok") {
+    setTimeout(() => { el.classList.add("izginja"); setTimeout(() => el.remove(), 400); }, 4000);
+  }
+}
+
+// besedilo varno vstavimo v HTML (znaki < > & ne morejo pokvariti strani)
+function varno(besedilo) {
+  const div = document.createElement("div");
+  div.textContent = besedilo ?? "";
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>
